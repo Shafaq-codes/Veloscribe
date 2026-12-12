@@ -38,7 +38,7 @@ class AudioRecorder:
         del frames, time_info, status
         # Convert float32 [-1.0, 1.0] to int16 and compute RMS level.
         rms = float(np.sqrt(np.mean(np.square(indata, dtype=np.float32))))
-        scaled = min(1.0, rms * 8.0)
+        scaled = min(1.0, (rms * 30.0) ** 0.75) if rms > 0.0 else 0.0
         pcm16 = (np.clip(indata[:, 0], -1.0, 1.0) * 32767.0).astype(np.int16)
         with self._lock:
             if self._recording:
