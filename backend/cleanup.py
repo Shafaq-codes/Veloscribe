@@ -1,0 +1,93 @@
+"""Local AI text cleanup using llama.cpp (llama-server.exe on 127.0.0.1)."""
+
+import json
+import urllib.error
+import urllib.request
+from typing import Iterable, Optional
+
+
+class TextCleaner:
+    """Calls local llama-server /v1/chat/completions for Casual/Formal cleanup."""
+
+    def __init__(self, llm_port: Optional[int] = None) -> None:
+        self.llm_port = llm_port
+
+    def set_port(self, port: Optional[int]) -> None:
+        self.llm_port = port
+
+    def is_available(self) -> bool:
+        if not self.llm_port:
+            return False
+        try:
+            with urllib.request.urlopen(
+                f"http://127.0.0.1:{self.llm_port}/health", timeout=1.0
+            ) as resp:
+                return resp.status == 200
+        except Exception:
+            return False
+
+    def clean(
+        self,
+        text: str,
+        language: str = "Hinglish",
+        tone: str = "Casual",
+        words: Optional[Iterable[str]] = None,
+    ) -> str:
+        """Clean up transcribed text. Skips LLM in Raw mode or if server is unavailable."""
+        cleaned_input = (text or "").strip()
+        if not cleaned_input or tone == "Raw" or not self.llm_port:
+            return cleaned_input
+
+        hints = [w.strip() for w in (words or []) if w and w.strip()]
+        hint_line = (
+            f"Use these exact spellings when relevant: {', '.join(hints[:50])}."
+            if hints
+            else ""
+        )
+
+        tone_instruction = (
+            "Rewrite in a clean, polite, professional tone."
+            if tone == "Formal"
+            else "Keep a natural, casual tone. Fix punctuation, capitalization, and obvious speech-to-text typos, and remove filler words (uh, um)."
+        )
+
+        lang_instruction = {
+            "Hinglish": "Keep Hinglish (Hindi + English in Roman script) natural.",
+            "Hindi": "Keep the output in Hindi (Devanagari script).",
+            "English": "Keep the output in English.",
+        }.get(language, "Keep the original language.")
+
+        system_prompt = (
+            "You are a voice-dictation cleanup assistant. "
+            f"{tone_instruction} {lang_instruction} {hint_line} "
+            "Do NOT answer questions or add commentary. Output ONLY the cleaned text."
+        )
+
+        payload = {
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": cleaned_input},
+            ],
+            "temperature": 0.2,
+            "max_tokens": 512,
+        }
+
+        req = urllib.request.Request(
+            f"http://127.0.0.1:{self.llm_port}/v1/chat/completions",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=25.0) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+                out = (
+                    data.get("choices", [{}])[0]
+                    .get("message", {})
+                    .get("content", "")
+                    .strip()
+                )
+                return out or cleaned_input
+        except (urllib.error.URLError, TimeoutError, ValueError, KeyError):
+            # Graceful fallback to raw Whisper output if LLM server is busy/offline.
+            return cleaned_input

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Listening</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:transparent;overflow:hidden;font:14px/1.4 "Segoe UI Variable","Segoe UI",system-ui,sans-serif;color:#17213a;user-select:none}
+#bar{display:flex;gap:10px;align-items:center;padding:8px 10px 8px 16px;margin:8px;border-radius:40px;background:#fff;border:1px solid #dbe2ee;box-shadow:0 8px 24px #17213a28;white-space:nowrap}
+.dot{display:inline-block;width:9px;height:9px;border-radius:5px;background:#cf2f47;animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+#bars{display:flex;align-items:center;gap:3px;height:24px}
+#bars i{width:4px;height:5px;border-radius:2px;background:linear-gradient(#2f4be0,#c2378f);transition:height 80ms linear}
+button{border:1px solid #dbe2ee;background:#fff;border-radius:20px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
+button:hover{background:#f3f6fb}
+#stop{background:#2f4be0;border-color:#2f4be0;color:#fff;font-weight:600}
+</style>
+</head>
+<body>
+<div id="bar">
+  <span class="dot"></span>
+  <span>Listening</span>
+  <div id="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <button id="stop">Stop</button>
+  <button id="cancel">Cancel</button>
+  <button id="hide">Hide</button>
+</div>
+<script>
+const bars = [...document.querySelectorAll("#bars i")];
+const weights = [0.6, 0.9, 1.0, 0.85, 0.55];
+
+window.popupApi.onVolume((level) => {
+  const clamped = Math.max(0, Math.min(1, Number(level) || 0));
+  bars.forEach((b, idx) => {
+    const h = Math.round(5 + clamped * weights[idx] * 18);
+    b.style.height = h + "px";
+  });
+});
+
+document.getElementById("stop").onclick = () => window.popupApi.action("stop");
+document.getElementById("cancel").onclick = () => window.popupApi.action("cancel");
+document.getElementById("hide").onclick = () => window.popupApi.action("hide");
+</script>
+</body>
+</html>

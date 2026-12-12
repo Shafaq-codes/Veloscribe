@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src http://127.0.0.1:*">
+<title>Veloscribe</title>
+<style>
+:root{color-scheme:light;--bg:#f3f6fb;--card:#fff;--ink:#17213a;--muted:#59647d;--line:#dbe2ee;--blue:#2f4be0;--soft:#e8ecfd;--rec:#cf2f47}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI Variable","Segoe UI",system-ui,sans-serif}
+nav{width:200px;padding:20px 12px;border-right:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;gap:4px}
+nav b{font-size:20px;padding:0 10px 16px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 14px;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+nav button{border:0;text-align:left}
+nav button[aria-current=page]{background:var(--soft);color:var(--blue);font-weight:600}
+nav small{margin-top:auto;padding:10px;color:var(--muted)}
+main{flex:1;padding:32px;max-width:820px;margin:0 auto}
+section{display:none}section.on{display:block}
+h1{margin:0 0 16px;font-size:28px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.danger{color:var(--rec)}
+input,select,textarea{border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--card)}
+textarea{width:100%;min-height:170px;margin:16px 0 10px;font-size:17px;resize:vertical}
+#wave{display:flex;align-items:center;justify-content:center;gap:4px;height:90px;margin:8px 0}
+#wave i{width:5px;height:6px;border-radius:3px;background:var(--blue);opacity:.35}
+.live #wave i{opacity:1;animation:w .8s ease-in-out infinite alternate}
+@keyframes w{to{height:64px}}
+#mic{display:block;margin:0 auto;border-radius:40px;padding:14px 34px;font-size:17px}
+.live #mic{background:var(--rec);border-color:var(--rec)}
+ul{list-style:none;padding:0}
+li,.set{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+progress{width:100%;height:12px;accent-color:var(--blue)}
+.link{display:grid;grid-template-columns:1fr 2fr 90px;gap:10px;padding:10px 0}
+#bar{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:none;gap:12px;align-items:center;padding:8px 8px 8px 18px;border-radius:40px;background:var(--card);border:1px solid var(--line);box-shadow:0 8px 28px #17213a26;white-space:nowrap}
+.live:not(.nopop) #bar{display:flex}
+#bar em{display:flex;align-items:center;gap:3px;height:24px}
+#bar i{width:4px;height:5px;border-radius:2px;background:var(--blue);animation:b .5s ease-in-out infinite alternate}
+#bar i:nth-child(even){animation-delay:-.25s}
+@keyframes b{to{height:22px}}
+#bar span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:5px;background:var(--rec);margin-right:8px}
+@media(max-width:640px){body{display:block}nav{width:auto;flex-direction:row;flex-wrap:wrap;border:0}nav b{width:100%}nav small{display:none}main{padding:18px}}
+@media(prefers-reduced-motion:reduce){.live #wave i,#bar i{animation:none;height:18px}}
+/* colour and character */
+body{background:radial-gradient(700px 420px at 100% 0,#e9ddff,transparent),radial-gradient(600px 400px at 30% 100%,#d5f3f4,transparent),var(--bg);background-attachment:fixed}
+nav b{font-size:23px;background:linear-gradient(90deg,#2f4be0,#9b3fd1);-webkit-background-clip:text;background-clip:text;color:transparent}
+nav button::before{display:inline-block;width:28px}
+[data-go=setup]::before{content:"🚀"}[data-go=home]::before{content:"🎙️"}[data-go=history]::before{content:"🕘"}[data-go=words]::before{content:"📖"}[data-go=links]::before{content:"🔗"}[data-go=settings]::before{content:"⚙️"}
+nav button:hover{background:var(--soft)}
+h1{font-size:32px;letter-spacing:-.02em}
+.stage{padding:26px 20px 14px;border-radius:28px;text-align:center;color:#fff;background:linear-gradient(130deg,#2f4be0,#7a3fd6 60%,#c2378f);box-shadow:0 18px 40px #4b3fd640}
+.live .stage{background:linear-gradient(130deg,#b4235a,#d0392f 55%,#c25a0c)}
+.stage #wave i{background:#fff;opacity:.6}
+.live .stage #wave i{opacity:1}
+.stage #mic{background:#fff;border:0;color:#2a2f9e;font-weight:700;box-shadow:0 0 0 8px #ffffff30}
+.live .stage #mic{color:#a81f3f;animation:ring 1.4s ease-out infinite}
+.stage #mic:focus-visible{outline-color:#fff}
+@keyframes ring{from{box-shadow:0 0 0 0 #ffffffb0}to{box-shadow:0 0 0 22px #fff0}}
+.tip{margin:20px 0 0;font-size:14px}
+#out{border-radius:18px;padding:16px}
+li,.set,.link{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:10px}
+#bar i{background:linear-gradient(#2f4be0,#c2378f)}
+@media(prefers-reduced-motion:reduce){.live .stage #mic{animation:none}}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;font-size:13px;color:var(--muted)}
+.stats b{display:block;font-size:26px;color:var(--blue)}
+#note{position:fixed;top:16px;right:16px;padding:10px 16px;border-radius:12px;background:var(--ink);color:#fff}
+#note:empty{display:none}
+</style>
+</head>
+<body>
+<nav>
+  <b>Veloscribe</b>
+  <button data-go="setup">Setup</button>
+  <button data-go="home">Dictate</button>
+  <button data-go="history">History</button>
+  <button data-go="words">Dictionary</button>
+  <button data-go="links">My links</button>
+  <button data-go="settings">Settings</button>
+  <small>Your voice and text stay on this laptop.</small>
+</nav>
+<main>
+  <section id="setup">
+    <h1>Set up Veloscribe</h1>
+    <p>Download the speech and cleanup models once. After that, dictation works without internet.</p>
+    <progress id="prog" max="100" value="0" aria-label="Download progress"></progress>
+    <p id="status" role="status">Not downloaded yet.</p>
+    <button class="primary" id="dl">Download models</button>
+  </section>
+
+  <section id="home">
+    <h1>Speak, and it’s written</h1>
+    <div class="stage">
+    <div id="wave" aria-hidden="true"></div>
+    <button id="mic" class="primary">Start dictating</button>
+    <p class="tip">Try saying “my Gmail” or “my LinkedIn”.</p>
+    </div>
+    <div class="stats"><div><b id="sWords">0</b>words spoken</div><div><b id="sCount">0</b>dictations</div><div><b id="sSaved">0</b>minutes saved (estimate)</div></div>
+    <textarea id="out" placeholder="Your cleaned-up text appears here." aria-label="Dictated text"></textarea>
+    <div class="row">
+      <select id="lang" aria-label="Language"><option>Hinglish</option><option>English</option><option>Hindi</option></select>
+      <select id="tone" aria-label="Tone"><option>Casual</option><option>Formal</option><option>Raw</option></select>
+      <button id="copy">Copy text</button>
+      <button id="saveWord">Save correction</button>
+    </div>
+  </section>
+
+  <section id="history">
+    <h1>History</h1>
+    <input id="search" placeholder="Search history" aria-label="Search history">
+    <ul id="hist"></ul>
+  </section>
+
+  <section id="words">
+    <h1>Dictionary</h1>
+    <p>Add names and terms that Veloscribe should spell your way.</p>
+    <div class="row"><input id="word" placeholder="New word" aria-label="New word"><button class="primary" id="add">Add word</button></div>
+    <ul id="list"></ul>
+  </section>
+
+  <section id="links">
+    <h1>My links</h1>
+    <p>Say the phrase while dictating and Veloscribe types your saved detail. Leave a detail empty to turn it off.</p>
+    <div id="rows"></div>
+    <button class="primary" id="addLink">Add more</button>
+  </section>
+
+  <section id="settings">
+    <h1>Settings</h1>
+    <div class="set"><span>Hotkey: <b id="keyName">Right Ctrl</b><br><small>Press twice to start, once to stop.</small></span><button id="setKey">Change key</button></div>
+    <div class="set"><label for="pop">Show listening pop-up</label><input type="checkbox" id="pop" checked></div>
+    <div class="set"><label for="save">Save history</label><input type="checkbox" id="save" checked></div>
+    <div class="set"><label for="paste">Paste into the active app</label><input type="checkbox" id="paste" checked></div>
+    <div class="set"><span>Remove past texts, keep learned words</span><button class="danger" data-wipe="history">Clear history</button></div>
+    <div class="set"><span>Remove history, learned words and links</span><button class="danger" data-wipe="all">Reset everything</button></div>
+  </section>
+</main>
+<span id="note" role="status"></span>
+<div id="bar" role="status"><span>Listening</span><em aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></em><button id="stop">Stop</button><button id="cancel">Cancel</button><button id="hide">Hide</button></div>
+
+<script>
+const api = window.api || {
+  download: onPercent => new Promise(done => {
+    let p = 0;
+    const t = setInterval(() => { onPercent(p += 5); if (p >= 100) { clearInterval(t); done(); } }, 120);
+  }),
+  start: async () => {},
+  cancel: async () => {},
+  stop: async () => "You can reach me at my Gmail.",
+  paste: async () => ({ ok: true })
+};
+
+// Demo data lives in memory only. The backend must encrypt and store it.
+let history = [], words = ["Veloscribe", "Lucknow"], live = false, busy = false, lastDictated = "";
+const $ = id => document.getElementById(id);
+
+const links = [
+  { name: "Gmail", phrase: "my gmail", value: "" },
+  { name: "LinkedIn", phrase: "my linkedin", value: "" },
+  { name: "Instagram", phrase: "my instagram", value: "" }
+];
+const clean = t => t.toLowerCase().replace(/\s+/g, "");
+// Runs after AI cleanup, so the model never needs to see the saved details.
+function expand(text) {
+  const active = links.filter(l => l.value.trim() && l.phrase.trim()).sort((a, b) => b.phrase.length - a.phrase.length);
+  if (!active.length) return text;
+  // Optional spaces also match "linked in" or "g mail".
+  const pattern = active.map(l => [...clean(l.phrase)].map(c => c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s*")).join("|");
+  return text.replace(new RegExp(`(?<![\\p{L}\\p{N}])(?:${pattern})(?![\\p{L}\\p{N}])`, "giu"),
+    hit => active.find(l => clean(l.phrase) === clean(hit))?.value.trim() ?? hit);
+}
+let modelsDownloaded = false;
+function persistState() {
+  if (window.api && api.saveState) {
+    api.saveState({
+      history,
+      words,
+      links,
+      stats,
+      settings: {
+        hotkey,
+        showPopup: $("pop").checked,
+        saveHistory: $("save").checked,
+        pasteActive: $("paste").checked,
+        lang: $("lang").value,
+        tone: $("tone").value,
+        modelsDownloaded,
+      },
+    });
+  }
+}
+
+function drawLinks() {
+  $("rows").replaceChildren(...links.map(l => {
+    const row = document.createElement("div"); row.className = "link";
+    for (const [key, hint] of [["phrase", "Phrase to say"], ["value", l.name ? `Your ${l.name} ${l.name === "Gmail" ? "address" : "profile link"}` : "Link or text to type"]]) {
+      const input = document.createElement("input");
+      input.value = l[key]; input.placeholder = hint; input.setAttribute("aria-label", `${l.name || "Custom"}: ${hint}`);
+      input.oninput = () => { l[key] = input.value; persistState(); };
+      row.append(input);
+    }
+    if (!l.name) {  // only links the user added can be removed
+      const del = document.createElement("button");
+      del.textContent = "Remove"; del.onclick = () => { links.splice(links.indexOf(l), 1); drawLinks(); persistState(); };
+      row.append(del);
+    }
+    return row;
+  }));
+}
+
+function go(id) {
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === id));
+  document.querySelectorAll("[data-go]").forEach(b => b.toggleAttribute("aria-current", false));
+  document.querySelector(`[data-go="${id}"]`).setAttribute("aria-current", "page");
+}
+function fill(ul, items, action, label, remove) {
+  ul.replaceChildren(...items.map(text => {
+    const li = document.createElement("li"), s = document.createElement("span"), b = document.createElement("button");
+    s.textContent = text; b.textContent = label; b.onclick = () => action(text);
+    li.append(s, b);
+    if (remove) {
+      const d = document.createElement("button");
+      d.textContent = "Delete"; d.className = "danger"; d.onclick = () => remove(text); li.append(d);
+    }
+    return li;
+  }));
+  if (!items.length) ul.textContent = "Nothing here yet.";
+}
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); $("note").textContent = "Copied"; }
+  catch { $("note").textContent = "Select the text and press Ctrl + C"; }
+}
+function render() {
+  const q = $("search").value.toLowerCase();
+  fill($("hist"), history.filter(h => h.toLowerCase().includes(q)), copy, "Copy", t => { history.splice(history.indexOf(t), 1); render(); persistState(); });
+  fill($("list"), words, w => { words = words.filter(x => x !== w); render(); persistState(); }, "Remove");
+}
+const stats = { words: 0, count: 0 };
+function drawStats() {
+  $("sWords").textContent = stats.words; $("sCount").textContent = stats.count;
+  $("sSaved").textContent = Math.round(stats.words / 40 - stats.words / 150);  // typing vs speaking speed
+}
+function paint() {
+  document.body.classList.toggle("live", live);
+  $("mic").textContent = live ? "Stop dictating" : "Start dictating";
+}
+async function cancel() {
+  if (!live || busy) return;
+  live = false; paint(); await api.cancel(); $("note").textContent = "Recording discarded";
+}
+async function toggle() {
+  if (busy) return;
+  busy = true;
+  try {
+    if (!live) { await api.start(); live = true; }
+    else {
+      live = false;
+      const rawText = await api.stop({ lang: $("lang").value, tone: $("tone").value, words });
+      const text = expand(rawText);
+      lastDictated = text;
+      $("out").value = text;
+      stats.words += text.split(/\s+/).filter(Boolean).length; stats.count++; drawStats();
+      if ($("save").checked && text.trim()) history.unshift(text);
+      render();
+      persistState();
+      if ($("paste").checked && text.trim() && api.paste) await api.paste(text);
+    }
+  } catch { live = false; $("note").textContent = "Dictation failed. Check the microphone and try again."; }
+  paint();
+  busy = false;
+}
+
+$("wave").append(...Array.from({ length: 28 }, (_, i) => {
+  const bar = document.createElement("i"); bar.style.animationDelay = (i % 7) * -0.13 + "s"; return bar;
+}));
+document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
+$("mic").onclick = $("stop").onclick = toggle;
+let hotkey = "ControlRight";
+const keyLabel = c => c.replace(/^(Control|Shift)(Left|Right)$/, (_, k, side) => `${side} ${k === "Control" ? "Ctrl" : k}`);
+if (window.api && api.onHotkeyAction) {
+  document.body.classList.add("nopop"); // native always-on-top popup handles floating bar
+  api.onHotkeyAction(action => {
+    if (action === "start" && !live) toggle();
+    else if (action === "stop" && live) toggle();
+    else if (action === "cancel") cancel();
+    else if (action === "hide-popup") $("pop").checked = false;
+  });
+}
+$("setKey").onclick = async () => {
+  if (window.api && api.captureHotkey) {
+    $("setKey").textContent = "Press Ctrl, Shift or F1 to F12";
+    const code = await api.captureHotkey();
+    if (code) { hotkey = code; $("keyName").textContent = keyLabel(hotkey); persistState(); }
+    $("setKey").textContent = "Change key";
+  }
+};
+$("pop").onchange = () => {
+  if (window.api && api.setShowPopup) api.setShowPopup($("pop").checked);
+  else document.body.classList.toggle("nopop", !$("pop").checked);
+  persistState();
+};
+$("save").onchange = persistState;
+$("paste").onchange = persistState;
+$("lang").onchange = persistState;
+$("tone").onchange = persistState;
+$("hide").onclick = () => { $("pop").checked = false; $("pop").onchange(); };
+$("copy").onclick = () => copy($("out").value);
+$("saveWord").onclick = () => {
+  const edited = $("out").value.trim();
+  if (!edited) return;
+  const orig = lastDictated.split(/\s+/);
+  const next = edited.split(/\s+/);
+  let added = 0;
+  next.forEach((w, i) => {
+    const cleanWord = w.replace(/[.,!?;:]+$/, "");
+    if (cleanWord && orig[i] !== w && !words.includes(cleanWord)) {
+      words.push(cleanWord);
+      added++;
+    }
+  });
+  render();
+  if (added) persistState();
+  $("note").textContent = added ? `Saved ${added} word(s) to dictionary` : "Edit a word in the box first";
+};
+$("search").oninput = render;
+$("cancel").onclick = cancel;
+$("word").onkeydown = e => { if (e.key === "Enter") $("add").click(); };
+new MutationObserver(() => { if ($("note").textContent) setTimeout(() => $("note").textContent = "", 2500); })
+  .observe($("note"), { childList: true });
+$("add").onclick = () => {
+  const w = $("word").value.trim();
+  if (w && !words.includes(w)) { words.push(w); persistState(); }
+  $("word").value = ""; render();
+};
+$("addLink").onclick = () => {
+  links.push({ name: "", phrase: "", value: "" }); drawLinks(); persistState();
+  $("rows").lastElementChild.querySelector("input").focus();
+};
+$("dl").onclick = async () => {
+  $("dl").disabled = true;
+  try {
+    await api.download(p => { $("prog").value = p; $("status").textContent = `Downloading: ${p}%`; });
+    modelsDownloaded = true;
+    persistState();
+    $("status").textContent = "Download complete. You’re ready to go offline.";
+  } catch (err) {
+    $("dl").disabled = false;
+    $("status").textContent = "Download failed: " + (err?.message || "check your internet and try again.");
+  }
+};
+document.querySelectorAll("[data-wipe]").forEach(b => {
+  const label = b.textContent;
+  b.onclick = async () => {
+    if (b.textContent === label) {
+      b.textContent = "Click again to confirm";
+      setTimeout(() => b.textContent = label, 3000);
+      return;
+    }
+    if (b.dataset.wipe === "all") {
+      if (window.api && api.resetAll) {
+        const fresh = await api.resetAll();
+        history = fresh.history; words = fresh.words;
+        links.splice(0, links.length, ...fresh.links);
+        stats.words = fresh.stats.words; stats.count = fresh.stats.count;
+        hotkey = fresh.settings.hotkey; $("keyName").textContent = keyLabel(hotkey);
+        $("pop").checked = fresh.settings.showPopup;
+        $("save").checked = fresh.settings.saveHistory;
+        $("paste").checked = fresh.settings.pasteActive;
+        modelsDownloaded = fresh.settings.modelsDownloaded;
+      } else {
+        history = []; words = []; stats.words = stats.count = 0; links.splice(3); links.forEach(l => l.value = "");
+      }
+      $("out").value = ""; drawStats(); drawLinks();
+    } else {
+      history = [];
+      if (window.api && api.clearHistory) await api.clearHistory();
+      else persistState();
+    }
+    b.textContent = label; render();
+  };
+});
+
+async function initApp() {
+  if (window.api && api.loadState) {
+    const saved = await api.loadState();
+    history = saved.history || [];
+    words = saved.words || [];
+    if (Array.isArray(saved.links) && saved.links.length) {
+      links.splice(0, links.length, ...saved.links);
+    }
+    stats.words = saved.stats?.words || 0;
+    stats.count = saved.stats?.count || 0;
+    const s = saved.settings || {};
+    hotkey = s.hotkey || "ControlRight";
+    $("keyName").textContent = keyLabel(hotkey);
+    $("pop").checked = s.showPopup ?? true;
+    $("save").checked = s.saveHistory ?? true;
+    $("paste").checked = s.pasteActive ?? true;
+    if (s.lang) $("lang").value = s.lang;
+    if (s.tone) $("tone").value = s.tone;
+    modelsDownloaded = Boolean(s.modelsDownloaded);
+  }
+  drawStats(); render(); drawLinks();
+  go(modelsDownloaded ? "home" : "setup");
+}
+initApp();
+</script>
+</body>
+</html>

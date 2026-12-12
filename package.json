@@ -1,0 +1,47 @@
+{
+  "name": "veloscribe",
+  "version": "0.1.0",
+  "description": "Free, open-source offline AI voice typing app for Windows",
+  "main": "electron/main.js",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "build:backend": "backend\\.venv\\Scripts\\pyinstaller.exe --noconfirm --onedir --name veloscribe-backend --distpath dist-backend --collect-all faster_whisper --collect-all ctranslate2 --collect-all sounddevice backend/server.py",
+    "build:win": "npm run build:backend && npx electron-builder --win nsis --publish never"
+  },
+  "build": {
+    "appId": "com.veloscribe.app",
+    "productName": "Veloscribe",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron/**/*",
+      "renderer/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "dist-backend/veloscribe-backend",
+        "to": "backend"
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    }
+  },
+  "dependencies": {
+    "uiohook-napi": "^1.5.4"
+  },
+  "devDependencies": {
+    "electron": "^35.1.5",
+    "electron-builder": "^26.0.12"
+  }
+}
