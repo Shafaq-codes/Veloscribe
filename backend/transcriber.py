@@ -5,6 +5,7 @@ import threading
 import wave
 from typing import Iterable, Optional
 
+import ctranslate2
 import numpy as np
 from faster_whisper import WhisperModel
 
@@ -12,7 +13,7 @@ from faster_whisper import WhisperModel
 class Transcriber:
     """Lazy-loading faster-whisper wrapper that deletes audio after use."""
 
-    def __init__(self, model_size: str = "small") -> None:
+    def __init__(self, model_size: str = "large-v3-turbo") -> None:
         self._model_size = model_size
         self._model: Optional[WhisperModel] = None
         self._lock = threading.Lock()
@@ -22,9 +23,19 @@ class Transcriber:
         return self._model is not None
 
     def ensure_loaded(self) -> WhisperModel:
-        """Load the Whisper model on CPU (int8) if not already loaded."""
+        """Load Whisper on CUDA (float16) if available, otherwise CPU (int8)."""
         with self._lock:
             if self._model is None:
+                if ctranslate2.get_cuda_device_count() > 0:
+                    try:
+                        self._model = WhisperModel(
+                            self._model_size,
+                            device="cuda",
+                            compute_type="float16",
+                        )
+                        return self._model
+                    except Exception:
+                        pass
                 self._model = WhisperModel(
                     self._model_size,
                     device="cpu",
@@ -43,7 +54,13 @@ class Transcriber:
             model = self.ensure_loaded()
             lang_code = "hi" if language == "Hindi" else ("en" if language == "English" else None)
 
-            hints = [w.strip() for w in (words or []) if w and w.strip()]
+            hints = []
+            for w in (words or []):
+                if not w or not w.strip():
+                    continue
+                part = w.split("->", 1)[1].strip() if "->" in w else w.strip()
+                if part:
+                    hints.append(part)
             prompt_parts = []
             if language == "Hinglish":
                 prompt_parts.append("Hinglish Roman script: bhai, yaar, aaj, kal, theek hai, samajh gaya.")
@@ -60,6 +77,8 @@ class Transcriber:
                 language=lang_code,
                 initial_prompt=initial_prompt,
                 vad_filter=True,
+                vad_parameters={"min_silence_duration_ms": 500},
+                temperature=0.0,
                 beam_size=5,
                 best_of=5,
             )

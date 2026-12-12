@@ -115,9 +115,9 @@ class ModelManager:
     def _run(self, models_dir: str) -> None:
         try:
             os.makedirs(models_dir, exist_ok=True)
-            self._set_state(percent=5, stage="Downloading Whisper small...")
-            download_whisper_model("small")
-            self._set_state(percent=35, stage="Whisper small ready")
+            self._set_state(percent=5, stage="Downloading Whisper large-v3-turbo...")
+            download_whisper_model("large-v3-turbo")
+            self._set_state(percent=35, stage="Whisper large-v3-turbo ready")
 
             llm_dest = os.path.join(models_dir, LLM_FILENAME)
             self._download_file(LLM_GGUF_URL, llm_dest, 35, 94, "3B cleanup LLM")

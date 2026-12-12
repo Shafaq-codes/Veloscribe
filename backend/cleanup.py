@@ -38,12 +38,22 @@ class TextCleaner:
         if not cleaned_input or tone == "Raw" or not self.llm_port:
             return cleaned_input
 
-        hints = [w.strip() for w in (words or []) if w and w.strip()]
-        hint_line = (
-            f"Use these exact spellings when relevant: {', '.join(hints[:50])}."
-            if hints
-            else ""
-        )
+        vocab = []
+        corrections = []
+        for w in (words or []):
+            if not w or not w.strip():
+                continue
+            if "->" in w:
+                corrections.append(w.strip())
+            else:
+                vocab.append(w.strip())
+
+        hint_parts = []
+        if vocab:
+            hint_parts.append(f"Use these exact spellings when relevant: {', '.join(vocab[:50])}.")
+        if corrections:
+            hint_parts.append(f"Apply these learned corrections: {'; '.join(corrections[:30])}.")
+        hint_line = " ".join(hint_parts)
 
         tone_instruction = (
             "Rewrite in a clean, polite, professional tone. Fix speech-to-text mishearings from context."

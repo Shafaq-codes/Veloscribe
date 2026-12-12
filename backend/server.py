@@ -19,7 +19,7 @@ from transcriber import Transcriber
 def create_app(expected_token: str, llm_port: int = 0) -> FastAPI:
     app = FastAPI(title="Veloscribe Backend", docs_url=None, redoc_url=None)
     recorder = AudioRecorder()
-    transcriber = Transcriber(model_size="small")
+    transcriber = Transcriber(model_size="large-v3-turbo")
     cleaner = TextCleaner(llm_port=llm_port or None)
     models = ModelManager()
 

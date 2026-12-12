@@ -320,8 +320,11 @@ $("saveWord").onclick = () => {
   let added = 0;
   next.forEach((w, i) => {
     const cleanWord = w.replace(/[.,!?;:]+$/, "");
-    if (cleanWord && orig[i] !== w && !words.includes(cleanWord)) {
-      words.push(cleanWord);
+    const origWord = (orig[i] || "").replace(/[.,!?;:]+$/, "");
+    if (!cleanWord || orig[i] === w) return;
+    const entry = origWord && origWord !== cleanWord ? `${origWord} -> ${cleanWord}` : cleanWord;
+    if (!words.includes(entry)) {
+      words.push(entry);
       added++;
     }
   });
