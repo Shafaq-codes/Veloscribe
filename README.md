@@ -3,7 +3,7 @@
 Free, open-source, offline AI voice typing for Windows laptops (16 GB RAM).
 
 ## Features
-- **Offline Speech-to-Text + Cleanup:** Uses `faster-whisper` (`small`) and `llama.cpp` (`Qwen2.5-3B-Instruct Q4_K_M`) locally after first-run model download.
+- **Offline Speech-to-Text + Cleanup:** Uses `faster-whisper` (`large-v3-turbo`) and `llama.cpp` (`Qwen2.5-3B-Instruct Q4_K_M`) locally after first-run model download.
 - **Global Hotkey:** Double-press your chosen key (`Right Ctrl` by default, or `Left Ctrl`, `Shift`, `F1–F12`) anywhere on Windows to start; single-press to stop; `Esc` to cancel. Combo shortcuts like `Ctrl+C` are ignored.
 - **Always-on-top Pop-up:** Non-focusing floating bar with live mic volume bars, Stop, Cancel, and Hide.
 - **Languages & Tones:** Hinglish, English, and Hindi in `Casual`, `Formal`, or `Raw` (skips AI cleanup).
@@ -21,7 +21,7 @@ Free, open-source, offline AI voice typing for Windows laptops (16 GB RAM).
 ## Installation (Windows)
 > **Note on Windows SmartScreen:** Because Veloscribe is a zero-budget open-source project without a paid code-signing certificate, Windows may show *"Windows protected your PC"* when running the `.exe`. Click **More info → Run anyway**, and verify the `SHA256SUMS.txt` checksum before running.
 
-1. Download `Veloscribe Setup *.exe` (coming soon in **GitHub Releases**).
+1. Download the latest `Veloscribe Setup *.exe` from **[GitHub Releases](https://github.com/Shafaq-codes/Veloscribe/releases/latest)**.
 2. Verify the SHA256 checksum against `SHA256SUMS.txt`:
    ```powershell
    Get-FileHash .\Veloscribe-Setup-0.1.0.exe -Algorithm SHA256
@@ -47,5 +47,5 @@ npm start
 | uiohook-napi | MIT |
 | faster-whisper | MIT |
 | llama.cpp | MIT |
-| Whisper `small` weights | MIT |
+| Whisper `large-v3-turbo` weights | MIT |
 | Qwen2.5-3B-Instruct (GGUF) | Apache 2.0 |
