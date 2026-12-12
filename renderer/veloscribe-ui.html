@@ -142,7 +142,7 @@ li,.set,.link{background:var(--card);border:1px solid var(--line);border-radius:
 <div id="bar" role="status"><span>Listening</span><em aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></em><button id="stop">Stop</button><button id="cancel">Cancel</button><button id="hide">Hide</button></div>
 
 <script>
-const api = window.api || {
+const backend = window.api || {
   download: onPercent => new Promise(done => {
     let p = 0;
     const t = setInterval(() => { onPercent(p += 5); if (p >= 100) { clearInterval(t); done(); } }, 120);
@@ -174,8 +174,8 @@ function expand(text) {
 }
 let modelsDownloaded = false;
 function persistState() {
-  if (window.api && api.saveState) {
-    api.saveState({
+  if (window.api && backend.saveState) {
+    backend.saveState({
       history,
       words,
       links,
@@ -249,16 +249,16 @@ function paint() {
 }
 async function cancel() {
   if (!live || busy) return;
-  live = false; paint(); await api.cancel(); $("note").textContent = "Recording discarded";
+  live = false; paint(); await backend.cancel(); $("note").textContent = "Recording discarded";
 }
 async function toggle() {
   if (busy) return;
   busy = true;
   try {
-    if (!live) { await api.start(); live = true; }
+    if (!live) { await backend.start(); live = true; }
     else {
       live = false;
-      const rawText = await api.stop({ lang: $("lang").value, tone: $("tone").value, words });
+      const rawText = await backend.stop({ lang: $("lang").value, tone: $("tone").value, words });
       const text = expand(rawText);
       lastDictated = text;
       $("out").value = text;
@@ -266,7 +266,7 @@ async function toggle() {
       if ($("save").checked && text.trim()) history.unshift(text);
       render();
       persistState();
-      if ($("paste").checked && text.trim() && api.paste) await api.paste(text);
+      if ($("paste").checked && text.trim() && backend.paste) await backend.paste(text);
     }
   } catch { live = false; $("note").textContent = "Dictation failed. Check the microphone and try again."; }
   paint();
@@ -280,9 +280,9 @@ document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.datas
 $("mic").onclick = $("stop").onclick = toggle;
 let hotkey = "ControlRight";
 const keyLabel = c => c.replace(/^(Control|Shift)(Left|Right)$/, (_, k, side) => `${side} ${k === "Control" ? "Ctrl" : k}`);
-if (window.api && api.onHotkeyAction) {
+if (window.api && backend.onHotkeyAction) {
   document.body.classList.add("nopop"); // native always-on-top popup handles floating bar
-  api.onHotkeyAction(action => {
+  backend.onHotkeyAction(action => {
     if (action === "start" && !live) toggle();
     else if (action === "stop" && live) toggle();
     else if (action === "cancel") cancel();
@@ -290,15 +290,15 @@ if (window.api && api.onHotkeyAction) {
   });
 }
 $("setKey").onclick = async () => {
-  if (window.api && api.captureHotkey) {
+  if (window.api && backend.captureHotkey) {
     $("setKey").textContent = "Press Ctrl, Shift or F1 to F12";
-    const code = await api.captureHotkey();
+    const code = await backend.captureHotkey();
     if (code) { hotkey = code; $("keyName").textContent = keyLabel(hotkey); persistState(); }
     $("setKey").textContent = "Change key";
   }
 };
 $("pop").onchange = () => {
-  if (window.api && api.setShowPopup) api.setShowPopup($("pop").checked);
+  if (window.api && backend.setShowPopup) backend.setShowPopup($("pop").checked);
   else document.body.classList.toggle("nopop", !$("pop").checked);
   persistState();
 };
@@ -342,7 +342,7 @@ $("addLink").onclick = () => {
 $("dl").onclick = async () => {
   $("dl").disabled = true;
   try {
-    await api.download(p => { $("prog").value = p; $("status").textContent = `Downloading: ${p}%`; });
+    await backend.download(p => { $("prog").value = p; $("status").textContent = `Downloading: ${p}%`; });
     modelsDownloaded = true;
     persistState();
     $("status").textContent = "Download complete. You’re ready to go offline.";
@@ -360,8 +360,8 @@ document.querySelectorAll("[data-wipe]").forEach(b => {
       return;
     }
     if (b.dataset.wipe === "all") {
-      if (window.api && api.resetAll) {
-        const fresh = await api.resetAll();
+      if (window.api && backend.resetAll) {
+        const fresh = await backend.resetAll();
         history = fresh.history; words = fresh.words;
         links.splice(0, links.length, ...fresh.links);
         stats.words = fresh.stats.words; stats.count = fresh.stats.count;
@@ -376,7 +376,7 @@ document.querySelectorAll("[data-wipe]").forEach(b => {
       $("out").value = ""; drawStats(); drawLinks();
     } else {
       history = [];
-      if (window.api && api.clearHistory) await api.clearHistory();
+      if (window.api && backend.clearHistory) await backend.clearHistory();
       else persistState();
     }
     b.textContent = label; render();
@@ -384,8 +384,8 @@ document.querySelectorAll("[data-wipe]").forEach(b => {
 });
 
 async function initApp() {
-  if (window.api && api.loadState) {
-    const saved = await api.loadState();
+  if (window.api && backend.loadState) {
+    const saved = await backend.loadState();
     history = saved.history || [];
     words = saved.words || [];
     if (Array.isArray(saved.links) && saved.links.length) {

@@ -168,6 +168,7 @@ function createWindows() {
     minWidth: 720,
     minHeight: 560,
     title: "Veloscribe",
+    autoHideMenuBar: true,
     icon: path.join(__dirname, "..", "assets", "icon.ico"),
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
