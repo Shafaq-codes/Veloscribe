@@ -258,6 +258,9 @@ async function toggle() {
     if (!live) { await backend.start(); live = true; }
     else {
       live = false;
+      paint();
+      $("mic").textContent = "Transcribing...";
+      $("mic").disabled = true;
       const rawText = await backend.stop({ lang: $("lang").value, tone: $("tone").value, words });
       const text = expand(rawText);
       lastDictated = text;
@@ -269,6 +272,7 @@ async function toggle() {
       if ($("paste").checked && text.trim() && backend.paste) await backend.paste(text);
     }
   } catch { live = false; $("note").textContent = "Dictation failed. Check the microphone and try again."; }
+  $("mic").disabled = false;
   paint();
   busy = false;
 }
