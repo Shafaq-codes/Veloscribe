@@ -3,6 +3,7 @@
 import argparse
 import os
 import secrets
+import threading
 from typing import List
 
 import uvicorn
@@ -22,6 +23,15 @@ def create_app(expected_token: str, llm_port: int = 0) -> FastAPI:
     transcriber = Transcriber(model_size="large-v3-turbo")
     cleaner = TextCleaner(llm_port=llm_port or None)
     models = ModelManager()
+
+    # Pre-warm Whisper in the background so the first dictation is fast.
+    def _preload_whisper() -> None:
+        try:
+            transcriber.ensure_loaded()
+        except Exception:
+            pass
+
+    threading.Thread(target=_preload_whisper, daemon=True).start()
 
     def verify_token(x_veloscribe_token: str = Header(default="")) -> None:
         if not secrets.compare_digest(x_veloscribe_token, expected_token):
