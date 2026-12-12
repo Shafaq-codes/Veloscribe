@@ -46,13 +46,13 @@ class TextCleaner:
         )
 
         tone_instruction = (
-            "Rewrite in a clean, polite, professional tone."
+            "Rewrite in a clean, polite, professional tone. Fix speech-to-text mishearings from context."
             if tone == "Formal"
-            else "Keep a natural, casual tone. Fix punctuation, capitalization, and obvious speech-to-text typos, and remove filler words (uh, um)."
+            else "Keep a natural, casual tone. Fix punctuation, capitalization, and speech-to-text mishearings from context, and remove filler words (uh, um)."
         )
 
         lang_instruction = {
-            "Hinglish": "Keep Hinglish (Hindi + English in Roman script) natural.",
+            "Hinglish": "Output natural Romanized Hinglish (if any Hindi words are in Devanagari script, transliterate them into Roman script).",
             "Hindi": "Keep the output in Hindi (Devanagari script).",
             "English": "Keep the output in English.",
         }.get(language, "Keep the original language.")

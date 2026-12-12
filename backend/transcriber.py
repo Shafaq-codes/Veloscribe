@@ -41,12 +41,12 @@ class Transcriber:
         """Transcribe a WAV file and always delete it afterwards."""
         try:
             model = self.ensure_loaded()
-            lang_code = "hi" if language == "Hindi" else "en"
+            lang_code = "hi" if language == "Hindi" else ("en" if language == "English" else None)
 
             hints = [w.strip() for w in (words or []) if w and w.strip()]
             prompt_parts = []
             if language == "Hinglish":
-                prompt_parts.append("Hinglish Roman script conversation.")
+                prompt_parts.append("Hinglish Roman script: bhai, yaar, aaj, kal, theek hai, samajh gaya.")
             if hints:
                 prompt_parts.append("Vocabulary: " + ", ".join(hints[:40]) + ".")
             initial_prompt = " ".join(prompt_parts) if prompt_parts else None
@@ -60,7 +60,8 @@ class Transcriber:
                 language=lang_code,
                 initial_prompt=initial_prompt,
                 vad_filter=True,
-                beam_size=1,
+                beam_size=5,
+                best_of=5,
             )
             text = " ".join(seg.text.strip() for seg in segments if seg.text.strip())
             return text.strip()
