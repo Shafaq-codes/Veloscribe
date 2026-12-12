@@ -62,7 +62,10 @@ class TextCleaner:
         )
 
         lang_instruction = {
-            "Hinglish": "Output natural Romanized Hinglish (if any Hindi words are in Devanagari script, transliterate them into Roman script).",
+            "Hinglish": (
+                "Convert the text into natural Romanized Hinglish (Latin letters only, no Devanagari). "
+                "Example: 'हैलो ब्रो कैसे हो, demo ready है' -> 'Hello bro, kaise ho? Demo ready hai.'"
+            ),
             "Hindi": "Keep the output in Hindi (Devanagari script).",
             "English": "Keep the output in English.",
         }.get(language, "Keep the original language.")
