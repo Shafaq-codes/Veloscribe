@@ -78,8 +78,8 @@ class TextCleaner:
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": cleaned_input},
             ],
-            "temperature": 0.1,
-            "max_tokens": 256,
+            "temperature": 0.2,
+            "max_tokens": 512,
         }
 
         req = urllib.request.Request(

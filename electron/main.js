@@ -100,7 +100,7 @@ async function startLlmServerIfReady() {
   llmPort = await getFreePort();
   llmProc = spawn(
     serverExe,
-    ["--host", "127.0.0.1", "--port", String(llmPort), "-m", modelPath, "-c", "1024", "-t", "6"],
+    ["--host", "127.0.0.1", "--port", String(llmPort), "-m", modelPath, "-c", "2048", "-t", "6"],
     { stdio: ["ignore", "ignore", "pipe"], windowsHide: true }
   );
   return llmPort;

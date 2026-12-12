@@ -79,7 +79,8 @@ class Transcriber:
                 vad_filter=True,
                 vad_parameters={"min_silence_duration_ms": 500},
                 temperature=0.0,
-                beam_size=2,
+                beam_size=5,
+                best_of=5,
             )
             text = " ".join(seg.text.strip() for seg in segments if seg.text.strip())
             return text.strip()
