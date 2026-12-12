@@ -348,6 +348,7 @@ function registerIpc() {
   });
 }
 
+if (gotLock) {
 app.whenReady().then(async () => {
   const saved = storage.loadState();
   hotkey.setHotkey(saved.settings.hotkey);
@@ -380,6 +381,7 @@ app.whenReady().then(async () => {
   });
   hotkey.start();
 });
+}
 
 app.on("before-quit", () => {
   isQuitting = true;
