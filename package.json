@@ -1,6 +1,6 @@
 {
   "name": "veloscribe",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Free, open-source offline AI voice typing app for Windows",
   "main": "electron/main.js",
   "license": "MIT",
