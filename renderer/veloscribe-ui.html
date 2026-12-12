@@ -291,9 +291,13 @@ if (window.api && backend.onHotkeyAction) {
 }
 $("setKey").onclick = async () => {
   if (window.api && backend.captureHotkey) {
-    $("setKey").textContent = "Press Ctrl, Shift or F1 to F12";
+    $("setKey").textContent = "Press key to select...";
+    $("setKey").classList.add("primary");
+    $("keyName").textContent = "Press Ctrl, Shift or F1–F12 (Esc to cancel)";
     const code = await backend.captureHotkey();
-    if (code) { hotkey = code; $("keyName").textContent = keyLabel(hotkey); persistState(); }
+    if (code) { hotkey = code; persistState(); }
+    $("keyName").textContent = keyLabel(hotkey);
+    $("setKey").classList.remove("primary");
     $("setKey").textContent = "Change key";
   }
 };

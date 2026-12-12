@@ -277,6 +277,7 @@ function registerIpc() {
 
   ipcMain.handle("veloscribe:capture-hotkey", () => {
     return new Promise((resolve) => {
+      hotkey.removeAllListeners("captured");
       hotkey.once("captured", (code) => resolve(code));
       hotkey.startCapture();
     });
