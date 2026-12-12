@@ -23,16 +23,25 @@ class Transcriber:
         return self._model is not None
 
     def ensure_loaded(self) -> WhisperModel:
-        """Load Whisper on CUDA (float16) if available, otherwise CPU (int8)."""
+        """Load Whisper on CUDA (float16) if runtime DLLs work, otherwise CPU (int8)."""
         with self._lock:
             if self._model is None:
                 if ctranslate2.get_cuda_device_count() > 0:
                     try:
-                        self._model = WhisperModel(
+                        candidate = WhisperModel(
                             self._model_size,
                             device="cuda",
                             compute_type="float16",
                         )
+                        # Verify CUDA runtime DLLs (e.g., cublas64_12.dll) actually work.
+                        segs, _ = candidate.transcribe(
+                            np.zeros(1600, dtype=np.float32),
+                            language="en",
+                            vad_filter=False,
+                            beam_size=1,
+                        )
+                        list(segs)
+                        self._model = candidate
                         return self._model
                     except Exception:
                         pass
