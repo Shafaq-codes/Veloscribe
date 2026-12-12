@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Veloscribe: offline voice typing for Windows</title>
+<style>
+:root{color-scheme:light;--bg:#f3f6fb;--card:#fff;--ink:#17213a;--muted:#59647d;--line:#dbe2ee;--blue:#2f4be0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI Variable","Segoe UI",system-ui,sans-serif}
+header{padding:64px 20px 56px;text-align:center;color:#fff;background:linear-gradient(130deg,#2f4be0,#7a3fd6 60%,#c2378f)}
+h1{font-size:clamp(34px,7vw,58px);line-height:1.1;margin:0 auto 12px;max-width:14ch;letter-spacing:-.02em}
+h2{margin:44px 0 14px}
+main{max-width:860px;margin:auto;padding:0 20px 40px}
+.btn{display:inline-block;margin-top:14px;padding:15px 34px;border-radius:40px;background:#fff;color:#2a2f9e;font-weight:700;text-decoration:none}
+a{color:var(--blue)}
+a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.wave{display:flex;justify-content:center;align-items:center;gap:5px;height:60px}
+.wave i{width:5px;height:10px;border-radius:3px;background:#fff;animation:w .8s ease-in-out infinite alternate}
+.wave i:nth-child(3n){animation-delay:-.3s}.wave i:nth-child(3n+1){animation-delay:-.6s}
+@keyframes w{to{height:52px}}
+@media(prefers-reduced-motion:reduce){.wave i{animation:none;height:28px}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.grid div,ol{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+ol{padding-left:40px}
+h3{margin:0 0 4px;font-size:18px}
+p{margin:6px 0}
+footer{text-align:center;color:var(--muted);padding:24px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <h1>Speak. Veloscribe types.</h1>
+  <p>Free, open-source voice typing for Windows, in English, Hindi and Hinglish.</p>
+  <a class="btn" href="https://github.com/Shafaq-codes/Veloscribe/releases/download/v0.1.2/Veloscribe.Setup.0.1.2.exe">Download for Windows (.exe)</a>
+  <p style="font-size:13px;opacity:.9;margin-top:10px">v0.1.2 • Windows 10/11 (64-bit) • <a href="https://github.com/Shafaq-codes/Veloscribe/releases/download/v0.1.2/SHA256SUMS.txt" style="color:#fff">SHA256 Checksum</a></p>
+</header>
+<main>
+  <h2>Your words stay yours</h2>
+  <p>Your voice and text are processed on your laptop and are never sent to us. Turn off Wi-Fi after setup and try it, or <a href="https://github.com/Shafaq-codes/Veloscribe">read the code</a>.</p>
+
+  <h2>How to install</h2>
+  <ol>
+    <li>Download <b>Veloscribe.Setup.0.1.2.exe</b> and open it.</li>
+    <li>If Windows SmartScreen appears, check that the file came from this page, then choose <b>More info</b> and <b>Run anyway</b>.</li>
+    <li>Allow microphone access.</li>
+    <li>Download the <b>offline model</b> once on the setup screen, then use it offline.</li>
+  </ol>
+
+  <h2>What it does</h2>
+  <div class="grid">
+    <div><h3>Types where you are</h3><p>Press your key twice, speak, then press once. The text appears at your cursor.</p></div>
+    <div><h3>Cleans up your speech</h3><p>Removes filler words and fixes punctuation, in a casual or formal tone.</p></div>
+    <div><h3>Knows your links</h3><p>Say “my LinkedIn” and it types your saved profile link.</p></div>
+    <div><h3>Works offline</h3><p>Download the models once. After that, dictation needs no internet.</p></div>
+  </div>
+</main>
+<footer>Veloscribe is open source under the MIT license.</footer>
+</body>
+</html>
