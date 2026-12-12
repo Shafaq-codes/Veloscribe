@@ -113,7 +113,7 @@ class GlobalHotkey extends EventEmitter {
       if (this.isListening) {
         this.lastTap = 0;
         this.emit("stop");
-      } else if (now - this.lastTap < 400) {
+      } else if (now - this.lastTap < 550) {
         this.lastTap = 0;
         this.emit("start");
       } else {

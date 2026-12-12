@@ -2,8 +2,10 @@
 
 import os
 import threading
+import wave
 from typing import Iterable, Optional
 
+import numpy as np
 from faster_whisper import WhisperModel
 
 
@@ -49,8 +51,12 @@ class Transcriber:
                 prompt_parts.append("Vocabulary: " + ", ".join(hints[:40]) + ".")
             initial_prompt = " ".join(prompt_parts) if prompt_parts else None
 
+            with wave.open(wav_path, "rb") as wf:
+                pcm = np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16)
+            audio_f32 = pcm.astype(np.float32) / 32768.0
+
             segments, _ = model.transcribe(
-                wav_path,
+                audio_f32,
                 language=lang_code,
                 initial_prompt=initial_prompt,
                 vad_filter=True,
